@@ -1,0 +1,231 @@
+version: 2
+
+models:
+  - name: settlement_detail_ca
+    description: "This table provides a transaction-level report for UBC, capturing detailed information about each transaction along with its associated fee components of contract fee, interchange fee and scheme fee. The report improves fee transparency and traceability, enabling UBC to clearly understand how fees are calculated and applied for each transaction. It also supports reconciliation, validation, and financial analysis by providing a granular view of transaction-level costs."
+    config:
+      materialized: incremental
+      tags: [ 'CA', 'settlement_detail' ]
+      cluster_by: ['capture_date', 'merchant_number_int', 'batch_key', 'item_reference_number']
+      incremental_strategy: merge
+      unique_key: ['capture_date', 'merchant_number_int', 'batch_key', 'item_reference_number', 'fee_assessment_source', 'record_typ', 'interchange_qualification_code']
+      on_schema_change: append_new_columns
+      merge_exclude_columns: ['create_date_time']
+      contract:
+        enforced: true
+    columns:
+      - name: ubc_settlement_detail_ca_sk
+        description: "Unique key of table"
+        data_type: varchar
+        constraints:
+          - type: not_null
+
+      - name: etlbatchid
+        description: "ETL generated"
+        data_type: number(17,0)
+        constraints:
+          - type: not_null
+
+      - name: etl_batch_date
+        description: "ETL generated"
+        data_type: date
+        constraints:
+          - type: not_null
+
+      - name: create_date_time
+        description: "Date time when the record was loaded in target table"
+        data_type: timestamp_ntz
+        constraints:
+          - type: not_null
+
+      - name: update_date_time
+        description: "Date time when the record was updated in target table. Initially it should be same as create date time until gets updated"
+        data_type: timestamp_ntz
+        constraints:
+          - type: not_null
+
+      - name: cdc_hash_key
+        description: "change data capture hash value generated over all the fields except for ETL generated fields"
+        data_type: varchar
+        constraints:
+          - type: not_null
+
+      - name: payment_advice_transaction_ca_sk
+        description: "unique key of payment_advice_transaction_ca table"
+        data_type: varchar
+
+      - name: payment_advice_deposit_ca_sk
+        description: "unique key of payment_advice_deposit_ca table"
+        data_type: varchar
+
+      - name: payment_advice_pay_ca_sk
+        description: "unique key of payment_advice_pay_ca table"
+        data_type: varchar
+
+      - name: record_type
+        description: "Type of record e.g. Daily or Monthly"
+        data_type: varchar
+
+      - name: global_tran_id
+        description: "unique global transaction id"
+        data_type: varchar
+
+      - name: global_tran_id_source
+        description: "source of unique global transaction id e.g. GPAPI GSAP GMAS"
+        data_type: varchar
+
+      - name: geographical_region
+        description: "geographical region, value = CA"
+        data_type: varchar
+
+      - name: hierarchy
+        description: "Merchant's hierarchy level : Merchant, Chain, Associate, Principal, Region"
+        data_type: varchar
+
+      - name: corporate
+        description: "Merchant's hierarchy level: corporate"
+        data_type: varchar
+
+      - name: region
+        description: "Merchant's hierarchy level: Region"
+        data_type: varchar
+
+      - name: principal
+        description: "Merchant's hierarchy level: Principal"
+        data_type: varchar
+
+      - name: associate
+        description: "Merchant's hierarchy level: Associate"
+        data_type: varchar
+
+      - name: chain
+        description: "Merchant's hierarchy level: Chain"
+        data_type: varchar
+
+      - name: merchant_number
+        description: "merchant identification number"
+        data_type: varchar
+
+      - name: merchant_number_int
+        description: "merchant identification number in integer format"
+        data_type: number(38,0)
+
+      - name: merchant_name
+        description: "Business entity name (Merchant's Doing Business As name)"
+        data_type: varchar
+
+      - name: batch_key
+        description: "Batch Key from Transcation Detail -EOD File Record"
+        data_type: varchar
+
+      - name: item_reference_number
+        description: "Item reference number from Transcation Detail -EOD File Record"
+        data_type: varchar
+
+      - name: capture_date
+        description: "System Date on transaction details -Transcation Detail -EOD File record"
+        data_type: date
+
+      - name: event_charge_amount
+        description: "Post currency conversion sale or refund amount that the transaction was settled, before fees"
+        data_type: number(38,9)
+
+      - name: event_charge_currency
+        description: "Currency of total sale or refund amount that the transaction was settled"
+        data_type: varchar
+
+      - name: exchange_rate
+        description: "represents the conversion rate used to translate the transaction amount from the purchase (presentment) currency to the settlement currency"
+        data_type: number(38,9)
+
+      - name: settlement_id
+        description: "payment reference number related to transaction"
+        data_type: varchar
+
+      - name: settlement_amount
+        description: "total payment amount"
+        data_type: number(38,9)
+
+      - name: settlement_amount_currency
+        description: "currency code of the payment amount"
+        data_type: varchar
+
+      - name: event_type
+        description: "type of event e.g. capture,refund"
+        data_type: varchar
+
+      - name: presentment_amount
+        description: "transaction amount in original currency"
+        data_type: number(38,9)
+
+      - name: presentment_currency
+        description: "original currency of the transaction amount"
+        data_type: varchar
+
+      - name: event_vat_amount
+        description: "tax amount for the event"
+        data_type: number(38,9)
+
+      - name: event_vat_currency
+        description: "currency associated with the event tax"
+        data_type: varchar
+
+      - name: purchase_identifier
+        description: "purchase identifier"
+        data_type: varchar
+
+      - name: event_fee_amount
+        description: "total fee associated with the event"
+        data_type: number(38,9)
+
+      - name: event_fee_currency
+        description: "Currency of fees charged by the issuing bank"
+        data_type: varchar
+
+      - name: fixed_fee_unit_fee
+        description: "fixed unit fee associated with event"
+        data_type: number(38,9)
+
+      - name: face_value_pct_rate_fee
+        description: "face value percentage rate fee"
+        data_type: number(38,9)
+
+      - name: fee_amount
+        description: "total fee amount related to one event fee"
+        data_type: number(38,9)
+
+      - name: fee_currency_code
+        description: "currency associated with event fee"
+        data_type: varchar
+
+      - name: fee_assessment_source_scheme
+        description: "Description of card associated with the event"
+        data_type: varchar
+
+      - name: interchange_qualification_code
+        description: "charge type associated with event"
+        data_type: varchar
+
+      - name: interchange_qualification_desc
+        description: "description of charge type associated with event"
+        data_type: varchar
+
+      - name: fee_assessment_source
+        description: "record type e.g. interchange, contract, scheme"
+        data_type: varchar
+
+      - name: fee_type
+        description: "type of event e.g. capture,refund,fxMarkup"
+        data_type: varchar
+
+      - name: fee_subtype_category
+        description: "sub category associated with fee"
+        data_type: varchar
+
+      - name: fee_desc
+        description: "fee charge type for each card type"
+        data_type: varchar
+
+      - name: record_typ
+        description: "record type e.g. F1, F2, A1, A2"
+        data_type: varchar
