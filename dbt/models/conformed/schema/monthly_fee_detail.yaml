@@ -1,0 +1,114 @@
+version: 2
+
+models:
+  - name: monthly_fee_detail_ca
+    description: "This table provides a monthly aggregated fee report that captures detailed fee components such as authorization fees, miscellaneous fees, equipment fees, reconciliation fees etc along with their associated card types and charge types.The report enhances fee transparency and traceability, enabling a clear understanding of how fees are calculated and applied for each merchant at the end of the month. It also supports reconciliation, validation, and financial analysis by offering a granular view of fee-related costs."
+    config:
+      materialized: incremental
+      incremental_strategy: append
+      tags: ['CA', 'monthly_settlement']
+      on_schema_change: append_new_columns
+      cluster_by: ['etl_batch_date','merchant_number_int','report_month_year']
+      contract:
+        enforced: true
+    columns:
+      - name: ubc_settlement_detail_ca_sk
+        data_type: VARCHAR
+        description: "Unique key of table"
+        constraints:
+          - type: not_null
+      - name: etlbatchid
+        data_type: NUMBER(17,0)
+        description: "ETL generated"
+        constraints:
+          - type: not_null
+      - name: etl_batch_date
+        data_type: DATE
+        description: "ETL generated"
+        constraints:
+          - type: not_null
+      - name: create_date_time
+        data_type: TIMESTAMP_NTZ
+        description: "Date time when the record was loaded in target table"
+        constraints:
+          - type: not_null
+      - name: update_date_time
+        data_type: TIMESTAMP_NTZ
+        description: "Date time when the record was updated in target table. Initially it should be same as create date time until gets updated"
+        constraints:
+          - type: not_null
+      - name: record_type
+        data_type: VARCHAR
+        description: "Type of record e.g. Daily or Monthly"
+      - name: geographical_region
+        data_type: VARCHAR
+        description: "geographical region, value = CA"
+      - name: hierarchy
+        data_type: VARCHAR
+        description: "Merchant's hierarchy level : Merchant, Chain, Associate, Principal, Region"
+      - name: corporate
+        data_type: VARCHAR
+        description: "Merchant's hierarchy level: corporate"
+      - name: region
+        data_type: VARCHAR
+        description: "Merchant's hierarchy level: Region"
+      - name: principal
+        data_type: VARCHAR
+        description: "Merchant's hierarchy level:  Principal"
+      - name: associate
+        data_type: VARCHAR
+        description: "Merchant's hierarchy level: Associate"
+      - name: chain
+        data_type: VARCHAR
+        description: "Merchant's hierarchy level:  Chain"
+      - name: merchant_number
+        data_type: VARCHAR
+        description: "merchant identification number"
+      - name: merchant_number_int
+        data_type: NUMBER(38,0)
+        description: "merchant identification number in integer format"
+      - name: merchant_name
+        data_type: VARCHAR
+        description: "Business entity name (Merchant's Doing Business As name)"
+      - name: report_month_year
+        data_type: VARCHAR
+        description: "Month year e.g. Mar-2026"
+      - name: settlement_id
+        data_type: VARCHAR
+        description: "payment reference number related to transaction"
+      - name: settlement_amount
+        data_type: NUMBER(38,9)
+        description: "total payment amount"
+      - name: settlement_amount_currency
+        data_type: VARCHAR
+        description: "currency code of the payment amount"
+      - name: event_type
+        data_type: VARCHAR
+        description: "type of event e.g. capture,refund"
+      - name: event_fee_currency
+        data_type: VARCHAR
+        description: "Currency of fees charged by the issuing bank"
+      - name: event_fee_amount
+        data_type: NUMBER(38,9)
+        description: "total fee associated with the event"
+      - name: adjustment_amount
+        data_type: NUMBER(38,9)
+        description: "monthly fee amount"
+      - name: adjustment_type
+        data_type: VARCHAR
+        description: "type of monthly fee e.g. VARIANCE,MISCELLANEOUS,AUTHORIZATION"
+      - name: adjustment_amount_currency_code
+        data_type: VARCHAR
+        description: "Currency code for monthly fee"
+      - name: number_of_events
+        data_type: NUMBER(38,0)
+        description: "Total number of fee events occured during the months"
+      - name: adjustment_card_type
+        data_type: VARCHAR
+        description: "card type associated with fee calculated"
+      - name: adjustment_code
+        data_type: VARCHAR
+        description: "charge type associated with fee calculated"
+      - name: adjustment_desc
+        data_type: VARCHAR
+        description: "charge type description associated with fee calculated"
