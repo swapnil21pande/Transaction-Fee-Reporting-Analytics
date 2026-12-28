@@ -1,18 +1,3 @@
-################################################################################
-#
-# Name        : settlement_detail_ca_dbt_load.py
-# Application : LOTR
-# Description : This DAG runs the dbt job for settlement_detail_ca
-#               conformed table in Snowflake (LOTR.CONFORMED.SETTLEMENT_DETAIL_CA).
-#               It is deployed on composer-dev-reporting.
-#               Runs daily at 22:30 UTC on a cron schedule.
-# Parameters  :
-# History     :
-# Date        Developer              Modification
-# ==========  ================      =============================
-# 03-04-2026  Shivprasad S          Created for SETTLEMENT_DETAIL_CA
-################################################################################
-
 from airflow import DAG
 from pendulum import datetime
 from operators.gpn.gpn_wrapper import DbtCloudRunJobOperatorGPNWrapper
