@@ -104,5 +104,26 @@ WITH target_data AS (
     FROM {{ ref('int_settlement_detail_ca') }}
 )
 
-SELECT * FROM target_data
-ORDER BY capture_date, merchant_number, batch_key, item_reference_number, fee_subtype_category DESC
+
+SELECT s.*
+FROM target_data s
+
+{% if is_incremental() %}
+
+LEFT JOIN {{ this }} t
+    ON s.capture_date = t.capture_date
+    AND s.merchant_number_int = t.merchant_number_int
+    AND s.batch_key = t.batch_key
+    AND s.item_reference_number = t.item_reference_number
+    AND s.fee_assessment_source = t.fee_assessment_source
+    AND s.record_typ = t.record_typ
+    AND s.interchange_qualification_code =
+        t.interchange_qualification_code
+
+WHERE t.capture_date IS NULL
+   OR s.cdc_hash_key IS DISTINCT FROM t.cdc_hash_key
+
+{% endif %}
+
+ORDER BY s.capture_date, s.merchant_number, s.batch_key,
+         s.item_reference_number, s.fee_subtype_category DESC
